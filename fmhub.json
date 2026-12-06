@@ -6,5 +6,6 @@
   ],
   "image": "docs/card.png",
   "color": "#5FC46A",
-  "sounds": "licensed: bird songs traced from Wikimedia Commons recordings (xeno-canto recordists, credited one by one in the README), CC BY / CC BY-SA / CC0"
+  "sounds": "licensed: bird songs traced from Wikimedia Commons recordings (xeno-canto recordists, credited one by one in the README), CC BY / CC BY-SA / CC0",
+  "verify": "hub-47b9342e"
 }
