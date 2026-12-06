@@ -1,0 +1,25 @@
+wait 900
+key 0 down 100
+wait 120
+key 0 up
+wait 1500
+shot b_wren.png
+key 3 down 100
+wait 100
+key 3 up
+wait 1200
+turn SELECT 1
+wait 300
+shot b_thrush.png
+key 6 down 100
+wait 100
+key 6 up
+wait 800
+shot b_bellbird.png
+tap HOME
+wait 400
+shot b_list.png
+tap HOME
+tap GLO
+wait 800
+shot b_quiz.png

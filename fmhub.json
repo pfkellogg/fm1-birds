@@ -1,0 +1,10 @@
+{
+  "what": "27 of the world's most beautiful bird songs, one on each key, traced from real recordings and sung back as whistles at full, half or quarter speed. A picture of every bird, its names, where it lives, how rare it is and its stories, a dawn chorus and a who-is-singing quiz.",
+  "author": "Patrick Kellogg",
+  "kinds": [
+    "other"
+  ],
+  "image": "docs/card.png",
+  "color": "#5FC46A",
+  "sounds": "licensed: bird songs traced from Wikimedia Commons recordings (xeno-canto recordists, credited one by one in the README), CC BY / CC BY-SA / CC0"
+}

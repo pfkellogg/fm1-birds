@@ -1,0 +1,28 @@
+# rank | scientific name | why it ranks here (own words)
+1 | Cyphorhinus arada | the Amazon's legendary uirapuru: pure, flute-like phrases that sound composed
+2 | Menura novaehollandiae | the greatest mimic on Earth, weaving other birds and even machines into its song
+3 | Callaeas wilsoni | New Zealand's rare kōkako: slow, organ-like notes that carry across the forest
+4 | Hylocichla mustelina | a flute that sings two notes at once, from its two-sided voice box
+5 | Luscinia megarhynchos | the night singer of poetry: hundreds of phrases, sung after dark
+6 | Cracticus torquatus | Australia's piping songster: rich, mellow whistles, often in duets
+7 | Procnias tricarunculatus | a bell-like BONK heard a kilometre away, from a bird with three wattles
+8 | Nyctibius griseus | the 'ghost bird': a haunting descending lament from a bird that looks like a branch
+9 | Tinamus major | tremulous whistles at dusk in the Central and South American rainforest
+10 | Myadestes ralloides | the Andes' cloud-forest flute, ethereal notes in the mist
+11 | Catharus guttatus | the hermit thrush: echoing phrases that change key, America's finest singer
+12 | Prosthemadera novaeseelandiae | the tūī sings two notes at once, some too high for us to hear
+13 | Lipaugus vociferans | 'the sound of the Amazon': a whip-crack WEE-WEE-YO from a plain grey bird
+14 | Gavia immer | the loon's wail on a northern lake at night
+15 | Pharomachrus mocinno | the sacred bird of the Maya and Aztecs, emerald with a long train
+16 | Catharus ustulatus | a spiralling song that climbs upward; it winters in Colombia
+17 | Gymnorhina tibicen | the Australian magpie's carolling, one of the most complex songs known
+18 | Catharus fuscescens | an ethereal song that spirals downward, as if sung down a pipe
+19 | Alauda arvensis | the skylark sings without a break while hovering high in the sky
+20 | Turdus philomelos | the song thrush repeats each phrase two or three times
+21 | Turdus merula | the blackbird's mellow, lazy song at dusk
+22 | Cardinalis cardinalis | the cardinal's bright, clear whistles
+23 | Mimus polyglottos | the mockingbird sings all night in spring, with hundreds of songs
+24 | Sturnella neglecta | the meadowlark's liquid, bubbling flute on the prairies
+25 | Erithacus rubecula | a sweet, wistful warble, sung almost all year round
+26 | Cuculus canorus | cu-ckoo: the most famous two notes in nature
+27 | Zonotrichia albicollis | old Sam Peabody, Peabody, Peabody: a pure, sad whistle

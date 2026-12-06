@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# BIG SCREEN BIRDS OF THE WORLD words for a screen reader (fm1-reader): the text on the screen <TAB> what to say.
+# url: https://github.com/pfkellogg/fm1-birds/words/
+x1/2	half speed
+x1/4	quarter speed
+x1	full speed
+-1 OCT	one octave down
+-2 OCT	two octaves down

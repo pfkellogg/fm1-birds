@@ -1,0 +1,329 @@
+{
+ "1": {
+  "es": "Cucarachero músico (Uirapurú)",
+  "size": "13 cm",
+  "where": "the Amazon and the Guianas: Brazil, Venezuela, Guyana, Suriname, French Guiana",
+  "habitat": "floor and understory of humid lowland forest",
+  "find": "heard far more than seen; sings at dawn from low tangles, walking on the forest floor",
+  "facts": [
+   "Amazon legend says other birds fall silent to listen when the uirapuru sings",
+   "its phrases use intervals that sound like a human melody",
+   "Heitor Villa-Lobos wrote a ballet about it, Uirapuru (1917)"
+  ]
+ },
+ "2": {
+  "es": "Ave lira soberbia",
+  "size": "80-100 cm, with its tail",
+  "where": "southeastern Australia: Victoria, New South Wales, southeast Queensland; introduced to Tasmania",
+  "habitat": "wet eucalyptus forest and rainforest gullies",
+  "find": "winter is the singing season (June to August); males sing from dirt mounds they scratch up",
+  "facts": [
+   "it copies other birds so well that they answer, and has been heard copying chainsaws and camera shutters",
+   "about 70-80% of its song is mimicry",
+   "the male's tail, spread over his head in display, gave it its name"
+  ]
+ },
+ "3": {
+  "es": "Kokako de la Isla Norte",
+  "size": "38 cm",
+  "where": "North Island of New Zealand, in a few forests and predator-free islands",
+  "habitat": "native broadleaf and podocarp forest",
+  "find": "sings at dawn in slow, organ-like duets; Tiritiri Matangi and Pureora Forest are good places",
+  "facts": [
+   "it fell to about 400 pairs before predator control brought it back to over 2,000 pairs",
+   "a poor flier, it hops and glides through the trees",
+   "its song is so far-carrying that pairs sing duets across valleys",
+   "endemic to New Zealand: it lives nowhere else"
+  ]
+ },
+ "4": {
+  "es": "Zorzal maculado",
+  "size": "20 cm",
+  "where": "eastern North America in summer; Mexico and Central America to Panama in winter",
+  "habitat": "deciduous forest with a moist understory",
+  "find": "the flute-like ee-oh-lay is best at dusk in May and June",
+  "facts": [
+   "its syrinx has two sides, so it can sing two notes at once, in harmony with itself",
+   "Thoreau wrote that whenever a man hears it, he is young",
+   "its numbers in North America have fallen by about half since 1970"
+  ]
+ },
+ "5": {
+  "es": "Ruiseñor común",
+  "size": "16 cm",
+  "where": "Europe, North Africa and western Asia in summer; tropical Africa in winter",
+  "habitat": "dense thickets, woodland edges, riverside scrub",
+  "find": "unpaired males sing at night in April and May; listen near dense bushes",
+  "facts": [
+   "a male can have over 200 different song types",
+   "in noisy cities it sings louder to be heard over traffic",
+   "it is drab brown: its fame is entirely its voice"
+  ]
+ },
+ "6": {
+  "es": "Verdugo gris",
+  "size": "28 cm",
+  "where": "Australia: the east, the south and the southwest",
+  "habitat": "open woodland, parks and gardens",
+  "find": "sings at dawn, even in the suburbs, and through the winter",
+  "facts": [
+   "its rich, piping song is one of Australia's finest",
+   "like all butcherbirds it hangs its prey on thorns and forks in branches",
+   "pairs sing duets, and some copy other birds"
+  ]
+ },
+ "7": {
+  "es": "Campanero tricarunculado",
+  "size": "25-30 cm",
+  "where": "Honduras to western Panama",
+  "habitat": "cloud forest in the breeding season; lower forests afterwards",
+  "find": "Monteverde, Costa Rica, from March to June: listen for a BONK across the valley",
+  "facts": [
+   "its call can be heard over a kilometre away",
+   "the male has three long worm-like wattles hanging from his beak",
+   "young males take years to learn the full call, and the dialect changes over time",
+   "it is Vulnerable: its forests are being cut"
+  ]
+ },
+ "8": {
+  "es": "Nictibio común (bienparado)",
+  "size": "35 cm",
+  "where": "Central America and South America to Argentina, including Colombia",
+  "habitat": "forest edges, open woodland, mangroves",
+  "find": "on moonlit nights listen for a falling 'poor-me-all-alone'; by day it sits motionless on a stump",
+  "facts": [
+   "by day it freezes upright with eyes closed and looks exactly like a broken branch",
+   "it can watch you through slits in its eyelids while they look closed",
+   "it lays a single egg straight on a branch, with no nest"
+  ]
+ },
+ "9": {
+  "es": "Tinamú grande (gallineta)",
+  "size": "40 cm",
+  "where": "southern Mexico through Central America to the Amazon, including Colombia",
+  "habitat": "floor of humid lowland forest",
+  "find": "tremulous whistles at dusk and before dawn; walks quietly on the forest floor",
+  "facts": [
+   "its eggs are a glossy turquoise, like porcelain",
+   "the male alone sits on the eggs and raises the chicks",
+   "tinamous are among the oldest bird lineages, related to the emu and rhea"
+  ]
+ },
+ "10": {
+  "es": "Solitario andino",
+  "size": "17 cm",
+  "where": "Andes from Venezuela and Colombia to Bolivia",
+  "habitat": "humid montane and cloud forest, 1,000-3,000 m",
+  "find": "Colombian cloud forests; its slow, flute-like notes drift through the mist",
+  "facts": [
+   "birders in Colombia call it one of the most beautiful voices in the Andes",
+   "it sings slow phrases with long pauses, like a flute warming up",
+   "a close relative of the North American solitaires"
+  ]
+ },
+ "11": {
+  "es": "Zorzal ermitaño",
+  "size": "17 cm",
+  "where": "Canada and the western and northeastern United States; winters in the southern US and Mexico",
+  "habitat": "coniferous and mixed forest",
+  "find": "at dusk in June; each phrase starts on a different pitch",
+  "facts": [
+   "each song phrase begins on a new pitch, as if changing key",
+   "studies found its phrases follow the same harmonic ratios as human music",
+   "Walt Whitman wrote of it in his elegy for Lincoln"
+  ]
+ },
+ "12": {
+  "es": "Tui",
+  "size": "30 cm",
+  "where": "throughout New Zealand",
+  "habitat": "forest, gardens and towns with flowering trees",
+  "find": "often in city gardens; look for the white tuft of feathers at its throat",
+  "facts": [
+   "it has two voice boxes and can sing two notes at once",
+   "some of its notes are too high for people to hear: you see its throat move in silence",
+   "it mimics other sounds, including human speech"
+  ]
+ },
+ "13": {
+  "es": "Minero chillón (piha gritona)",
+  "size": "25 cm",
+  "where": "Amazon and Atlantic Forest of South America, including Colombia",
+  "habitat": "humid lowland forest, mid-levels",
+  "find": "you hear it everywhere in the Amazon; it is almost impossible to see",
+  "facts": [
+   "its WEE-WEE-YO is so common it is called the sound of the Amazon",
+   "males gather in loose groups (leks) and call against each other",
+   "it is plain grey: all the show is in the sound"
+  ]
+ },
+ "14": {
+  "es": "Colimbo grande",
+  "size": "70-90 cm",
+  "where": "Canada and northern US lakes in summer; coasts of North America in winter",
+  "habitat": "clear northern lakes; sea coasts in winter",
+  "find": "wails and tremolos at night on lakes in June and July",
+  "facts": [
+   "its solid bones help it dive as deep as 60 m",
+   "it can barely walk on land: its legs are set far back for swimming",
+   "its wail is used in films to mean 'wilderness'"
+  ]
+ },
+ "15": {
+  "es": "Quetzal centroamericano",
+  "size": "36-40 cm, plus a 65 cm train",
+  "where": "southern Mexico to western Panama",
+  "habitat": "cloud forest, 1,200-3,000 m, with wild avocado trees",
+  "find": "Monteverde and San Gerardo de Dota in Costa Rica, March to June",
+  "facts": [
+   "the Maya and Aztecs held its feathers sacred, worth more than gold",
+   "Guatemala's currency, the quetzal, is named after it",
+   "its emerald colour is not pigment: it is light scattered by the feathers",
+   "it is Near Threatened"
+  ]
+ },
+ "16": {
+  "es": "Zorzalito de Swainson",
+  "size": "17 cm",
+  "where": "Canada and the western US in summer; Colombia, Ecuador and Peru in winter",
+  "habitat": "coniferous and mixed forest; montane forest in winter",
+  "find": "winters in Colombian forests; its spiralling song is in northern forests in June",
+  "facts": [
+   "its song spirals upward, each note higher than the last",
+   "it migrates at night and calls as it flies over",
+   "millions spend the winter in the Andes, many in Colombia"
+  ]
+ },
+ "17": {
+  "es": "Verdugo flautista (urraca australiana)",
+  "size": "40 cm",
+  "where": "Australia and southern New Guinea; introduced to New Zealand",
+  "habitat": "open woodland, parks, farmland",
+  "find": "dawn carolling in any Australian park",
+  "facts": [
+   "its carolling is among the most complex bird songs known",
+   "it can recognise individual people and remember them for years",
+   "in spring a few males swoop at people near their nest"
+  ]
+ },
+ "18": {
+  "es": "Zorzalito rojizo",
+  "size": "17 cm",
+  "where": "southern Canada and the northern United States in summer; Brazil in winter",
+  "habitat": "damp deciduous woods, often near streams",
+  "find": "at dusk in June, a spiralling song from the dark understory",
+  "facts": [
+   "its song spirals downward, as if sung into a pipe",
+   "like the wood thrush it can sing two notes at once",
+   "a study suggested the length of its nesting season may forecast how strong the hurricane season will be"
+  ]
+ },
+ "19": {
+  "es": "Alondra común",
+  "size": "18 cm",
+  "where": "Europe, Asia and North Africa; introduced to Australia and New Zealand",
+  "habitat": "open farmland, grassland, moors",
+  "find": "spring mornings over open fields: look high up for a singing dot",
+  "facts": [
+   "it sings without a break while rising and hovering 50-100 m up",
+   "a song flight can last over 20 minutes",
+   "it inspired Vaughan Williams' The Lark Ascending"
+  ]
+ },
+ "20": {
+  "es": "Zorzal común",
+  "size": "23 cm",
+  "where": "Europe and western Asia; introduced to Australia and New Zealand",
+  "habitat": "woodland, parks and gardens",
+  "find": "sings from treetops at dawn and dusk from late winter",
+  "facts": [
+   "it repeats each phrase two or three times, then moves on",
+   "it breaks snail shells on a favourite stone, its 'anvil'",
+   "its song may hold over 100 phrases"
+  ]
+ },
+ "21": {
+  "es": "Mirlo común",
+  "size": "25 cm",
+  "where": "Europe, North Africa and Asia; introduced to Australia and New Zealand",
+  "habitat": "woods, parks and gardens",
+  "find": "any garden in spring, especially at dusk",
+  "facts": [
+   "the male is black with an orange-yellow beak; the female is brown",
+   "city blackbirds sing earlier and higher than forest ones",
+   "a real blackbird sings on the Beatles' song Blackbird"
+  ]
+ },
+ "22": {
+  "es": "Cardenal norteño",
+  "size": "22 cm",
+  "where": "eastern and central North America, Mexico",
+  "habitat": "woodland edges, thickets, gardens",
+  "find": "bright red males whistling 'cheer-cheer-cheer' from treetops, all year",
+  "facts": [
+   "both males and females sing, unusual for North American songbirds",
+   "the male feeds the female beak to beak in courtship",
+   "it is the state bird of seven US states"
+  ]
+ },
+ "23": {
+  "es": "Sinsonte norteño",
+  "size": "25 cm",
+  "where": "North America, Mexico and the Caribbean",
+  "habitat": "towns, parks, open country with shrubs",
+  "find": "spring nights: unpaired males may sing all night long",
+  "facts": [
+   "a male may learn 200 or more songs in his life",
+   "it copies other birds, frogs, car alarms and squeaky gates",
+   "its scientific name means 'many-tongued mimic'"
+  ]
+ },
+ "24": {
+  "es": "Pradero occidental",
+  "size": "24 cm",
+  "where": "western and central North America",
+  "habitat": "grassland, prairie, farmland",
+  "find": "a yellow breast with a black V, singing from a fence post",
+  "facts": [
+   "its liquid, bubbling song is one of the sounds of the prairie",
+   "it is the state bird of six US states",
+   "despite its name it is a blackbird, not a lark"
+  ]
+ },
+ "25": {
+  "es": "Petirrojo europeo",
+  "size": "14 cm",
+  "where": "Europe, North Africa and western Asia",
+  "habitat": "woodland, parks and gardens",
+  "find": "in gardens almost all year; city robins even sing at night under street lights",
+  "facts": [
+   "both males and females sing, and each defends its own territory in winter",
+   "it follows gardeners to catch the worms they dig up",
+   "it was voted Britain's national bird in 2015"
+  ]
+ },
+ "26": {
+  "es": "Cuco común",
+  "size": "33 cm",
+  "where": "Europe and Asia in summer; Africa in winter",
+  "habitat": "woodland, reedbeds, moors",
+  "find": "late April to June, its 'cu-ckoo' carries over the countryside",
+  "facts": [
+   "it lays its eggs in other birds' nests, and the chick pushes out the host's eggs",
+   "females lay eggs that copy the colours of their host's eggs",
+   "a cuckoo tracked by satellite flew from England to the Congo"
+  ]
+ },
+ "27": {
+  "es": "Chingolo gorjiblanco",
+  "size": "17 cm",
+  "where": "Canada and the northeastern US in summer; southern and eastern US in winter",
+  "habitat": "forest undergrowth, thickets, gardens in winter",
+  "find": "a pure whistle in the woods: 'old Sam Peabody, Peabody, Peabody'",
+  "facts": [
+   "in Canada its song is heard as 'O sweet Canada, Canada, Canada'",
+   "it comes in two forms, white-striped and tan-striped, which usually pair with each other",
+   "a new song ending spread across Canada in just 20 years"
+  ]
+ }
+}

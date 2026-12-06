@@ -1,0 +1,20 @@
+# BIG SCREEN BIRDS OF THE WORLD's build settings (tools/build.py)
+name = "BIRDS-OF-THE-WORLD"
+mirror = true                  # FM-1 Big Screen: the screen, lights and remote on a computer, tablet or TV
+id_prefix = "FM-1_435"          # package identity (each firmware its own)
+usb_manufacturer = "aikellogg"
+usb_product = "BIRDS FM-1"
+o2 = ["birds.c", "songs.c", "photos.c", "birdinfo.c"]
+words = "words.tsv"
+ble = false
+companion = true
+tagline = "27 of the world's most beautiful bird songs, ranked, with what a birdwatcher wants to know"
+repo = "https://github.com/pfkellogg/fm1-birds"
+licence = "MIT"
+credits = "BIG SCREEN BIRDS OF THE WORLD is built on fm1-base by Charles Vestal (MPL-2.0). Songs traced from, and pictures made from, recordings and photographs on Wikimedia Commons (xeno-canto recordists and photographers, credited in the README; CC BY, CC BY-SA, CC0 and public domain)."
+author = "Patrick Kellogg"
+description = "27 of the world's most beautiful bird songs, ranked from the most exotic (the musician wren, the superb lyrebird, the kokako, the wood thrush, the nightingale...), one on each key. Each song is traced from a real recording and sung back as whistles: full, half or quarter speed at the same pitch, or octaves lower, in a forest, rainforest, valley or on a lake at night. For each bird: a picture, its English, Spanish and Latin names, where it lives, how to find it, how rare it is (IUCN) and its stories. A dawn chorus and a quiz. Shows big in FM-1 Big Screen."
+tags = ["experimental", "ambient", "game"]
+install = "https://github.com/pfkellogg/fm1-birds"
+site = "https://aikellogg.com"
+screenshot = "docs/img/screen-playing.png"
