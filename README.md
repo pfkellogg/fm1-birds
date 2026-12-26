@@ -25,7 +25,8 @@ go back to the FM-1's own firmware.
 | KNOB 3 / KNOB 4 | How much of the place / tone (pure, as traced, bright) |
 | FX | Loop |
 | REC | The song again |
-| PLAY | Dawn chorus: birds sing all around you, the screen following each singer |
+| PLAY | **Sanctuary**: endless, soothing birdsong to work by, as if your house stood in a bird sanctuary. The gentle singers (thrushes, robin, blackbird) come most often, the loud ones seldom and far away; sometimes one answers another; quiet spells between; never the same bird twice running; at most three at once. The screen shows who is singing. PLAY again: it fades away |
+| SEQ | Dawn chorus: birds sing all around you, one after another, the screen following each singer |
 | GLO | Who is singing? A bird sings, its picture hidden: press its key (three tries) |
 | SEL | SOUND: SYNTH (the FM-1's whistles) or REAL (FM-1 Big Screen plays the recording they were traced from) |
 | HOME | The ranking, all 27 |

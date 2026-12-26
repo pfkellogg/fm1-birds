@@ -45,7 +45,11 @@ typedef struct {
 void bird_init(void);
 void bird_set(const bird_conf_t *c);
 void bird_play(uint32_t id, uint32_t bird, uint32_t vel, float gain, float pan);   /* id: who it belongs to (a key) */
+/* the sanctuary's birds: gain as is (0..1), dist 0 (near) .. 1 (far: quieter, duller, more of the place), rate its pace
+ * (x, 0.8 .. 1.25: the pitch stays), tune its pitch (x, 0.9 .. 1.1); never loops */
+void bird_play_far(uint32_t id, uint32_t bird, float gain, float pan, float dist, float rate, float tune);
 void bird_stop(uint32_t id);             /* fades it out */
+void bird_fade_all(float secs);          /* every bird fades out slowly, over secs */
 void bird_all_off(void);
 void bird_panic(void);
 void bird_render(int32_t *lr, uint32_t n, uint32_t master_q12);

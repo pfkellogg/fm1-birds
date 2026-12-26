@@ -60,11 +60,13 @@ static const place_t PLACE[NPLACE] = {
 
 /* ----------------------------------------------------------------- voices --- */
 typedef struct {
-    uint8_t on, id, bird, rel;
+    uint8_t on, id, bird, rel, once;     /* once: never loops (the sanctuary's birds) */
     float pos;                           /* frames into the song */
     float ph1, ph2;                      /* the two whistles' phases (cycles) */
     float inc1, inc2, am1, am2;          /* now: their steps a sample, their loudness */
     float gain, fade, gl, gr;
+    float rate, tune, dull, wet, rel_s;  /* its own pace and pitch (x), harmonics lost to distance, its own send to the
+                                          * place (a far bird: more of the place, less of the bird), its fade (s) */
 } voice_t;
 static voice_t vo[B_NV];
 uint16_t user_p[USER_MAX];
@@ -72,8 +74,8 @@ uint8_t user_a[USER_MAX];
 song_t SONG_USER = {user_p, user_a, 0, 0, 0, 0, 0};
 static inline AI const song_t *song_of(uint32_t b) { return b < NBIRD ? &SONGS[b] : &SONG_USER; }
 
-enum { CMD_PLAY = 1, CMD_STOP, CMD_ALLOFF };
-typedef struct { uint8_t type, id, bird; float gain, pan; } cmd_t;
+enum { CMD_PLAY = 1, CMD_STOP, CMD_ALLOFF, CMD_FADEALL };
+typedef struct { uint8_t type, id, bird, once; float gain, pan, dist, rate, tune; } cmd_t;
 #define NCMD 32u
 static cmd_t cq[NCMD];
 static volatile uint32_t cq_w, cq_r;
@@ -82,23 +84,36 @@ static volatile uint32_t conf_seq, conf_seen;
 static volatile int32_t where[256];
 static uint32_t level_out, nvoices;
 
-static void push(uint8_t type, uint32_t id, uint32_t bird, float gain, float pan)
+static cmd_t *push(uint8_t type, uint32_t id, uint32_t bird, float gain, float pan)
 {
+    static cmd_t spare;
     cmd_t *c;
     if (cq_w - cq_r >= NCMD)
-        return;
+        return &spare;
     c = &cq[cq_w & (NCMD - 1u)];
     c->type = type; c->id = (uint8_t)id; c->bird = (uint8_t)bird; c->gain = gain; c->pan = pan;
-    __asm__ volatile("" ::: "memory");
-    cq_w++;
+    c->once = 0; c->dist = 0.0f; c->rate = 1.0f; c->tune = 1.0f;
+    return c;
 }
+static void post(void) { __asm__ volatile("" ::: "memory"); cq_w++; }
 void bird_play(uint32_t id, uint32_t bird, uint32_t vel, float gain, float pan)
 {
     float v = (float)(vel > 127u ? 127u : vel) / 127.0f;
+    if (cq_w - cq_r >= NCMD) return;
     push(CMD_PLAY, id, bird, gain * (0.35f + 0.65f * v * v), pan);
+    post();
 }
-void bird_stop(uint32_t id) { push(CMD_STOP, id, 0, 0.0f, 0.0f); }
-void bird_all_off(void) { push(CMD_ALLOFF, 0, 0, 0.0f, 0.0f); }
+void bird_play_far(uint32_t id, uint32_t bird, float gain, float pan, float dist, float rate, float tune)
+{
+    cmd_t *c;
+    if (cq_w - cq_r >= NCMD) return;
+    c = push(CMD_PLAY, id, bird, gain, pan);
+    c->once = 1; c->dist = dist; c->rate = rate; c->tune = tune;
+    post();
+}
+void bird_stop(uint32_t id) { if (cq_w - cq_r < NCMD) { push(CMD_STOP, id, 0, 0.0f, 0.0f); post(); } }
+void bird_all_off(void) { if (cq_w - cq_r < NCMD) { push(CMD_ALLOFF, 0, 0, 0.0f, 0.0f); post(); } }
+void bird_fade_all(float secs) { if (cq_w - cq_r < NCMD) { push(CMD_FADEALL, 0, 0, secs, 0.0f); post(); } }
 void bird_set(const bird_conf_t *c) { conf_q = *c; __asm__ volatile("" ::: "memory"); conf_seq++; }
 int32_t bird_where(uint32_t id) { return where[id & 255u]; }
 uint32_t bird_level(void) { return level_out; }
@@ -119,7 +134,7 @@ static uint32_t pre_w, pre_d;
 #define ECHO_N 22000u
 static int16_t echo_buf[ECHO_N] PLAT_POOL;
 static uint32_t echo_w, echo_d;
-static float echo_lp, bus_l[256], bus_r[256], gain_now, level_pk;
+static float echo_lp, bus_l[256], bus_r[256], bus_w[256], gain_now, level_pk;
 
 static PLAT_RAM_CODE void place_apply(void)
 {
@@ -192,11 +207,20 @@ static PLAT_RAM_CODE void take_commands(void)
             }
             v->on = 1; v->rel = 0; v->id = c->id; v->bird = c->bird; v->pos = 0.0f;
             v->ph1 = v->ph2 = 0.0f; v->am1 = v->am2 = 0.0f; v->inc1 = v->inc2 = 0.0f;
-            v->gain = c->gain; v->fade = 1.0f;
+            v->gain = c->gain; v->fade = 1.0f; v->once = c->once; v->rel_s = 0.08f;
+            {
+                float d = fm_clampf(c->dist, 0.0f, 1.0f);
+                v->dull = 1.0f - 0.85f * d;      /* far away: the harmonics fade first */
+                v->wet = 0.9f * d;
+                v->rate = fm_clampf(c->rate, 0.8f, 1.25f);
+                v->tune = fm_clampf(c->tune, 0.9f, 1.1f);
+            }
             {
                 float p = fm_clampf(c->pan, -1.0f, 1.0f);
                 v->gl = fm_sqrtf(0.5f * (1.0f - p));
                 v->gr = fm_sqrtf(0.5f * (1.0f + p));
+                v->gl *= 1.0f - 0.55f * v->wet;  /* less of the bird itself, more of the place */
+                v->gr *= 1.0f - 0.55f * v->wet;
             }
         } else if (c->type == CMD_STOP) {
             for (i = 0; i < B_NV; i++)
@@ -205,6 +229,12 @@ static PLAT_RAM_CODE void take_commands(void)
         } else if (c->type == CMD_ALLOFF) {
             for (i = 0; i < B_NV; i++)
                 vo[i].rel = 1;
+        } else if (c->type == CMD_FADEALL) {  /* a slow goodbye: each bird fades over c->gain seconds */
+            for (i = 0; i < B_NV; i++)
+                if (vo[i].on && !vo[i].rel) {
+                    vo[i].rel = 1;
+                    vo[i].rel_s = fm_clampf(c->gain, 0.08f, 10.0f);
+                }
         }
         __asm__ volatile("" ::: "memory");
         cq_r++;
@@ -218,21 +248,21 @@ static inline AI int16_t s16(float x)
 }
 
 /* one control step of a voice: its pitches and loudness at pos, then CR samples onto the bus */
-static PLAT_RAM_CODE void voice_run(voice_t *v, float *bl, float *br, uint32_t n, float step, float down, float tone)
+static PLAT_RAM_CODE void voice_run(voice_t *v, float *bl, float *br, float *bw, uint32_t n, float step, float down, float tone)
 {
     const song_t *s = song_of(v->bird);
     uint32_t i = (uint32_t)v->pos, k;
     float fr = v->pos - (float)i;
     float t1 = 0.0f, t2 = 0.0f, i1 = v->inc1, i2 = v->inc2, h2, h3, d1, d2, a1, a2, j1, j2;
     if (i + 1u >= s->n) {
-        if (conf.loop && !v->rel) { v->pos = 0.0f; i = 0; fr = 0.0f; }
+        if (conf.loop && !v->rel && !v->once) { v->pos = 0.0f; i = 0; fr = 0.0f; }
         else { v->on = 0; return; }
     }
     {                                    /* whistle 1 */
         uint16_t p = s->p1[i], q = s->p1[i + 1u];
         if (p || q) {
             float m = p && q ? (float)p + ((float)q - (float)p) * fr : (float)(p ? p : q);
-            i1 = note_step((uint16_t)m, down);
+            i1 = note_step((uint16_t)m, down) * v->tune;
             t1 = ((float)s->a1[i] + ((float)s->a1[i + 1u] - (float)s->a1[i]) * fr) * (1.0f / 255.0f);
         }
     }
@@ -240,17 +270,17 @@ static PLAT_RAM_CODE void voice_run(voice_t *v, float *bl, float *br, uint32_t n
         uint16_t p = s->p2[i], q = s->p2[i + 1u];
         if (p || q) {
             float m = p && q ? (float)p + ((float)q - (float)p) * fr : (float)(p ? p : q);
-            i2 = note_step((uint16_t)m, down);
+            i2 = note_step((uint16_t)m, down) * v->tune;
             t2 = ((float)s->a2[i] + ((float)s->a2[i + 1u] - (float)s->a2[i]) * fr) * (1.0f / 255.0f);
         }
     }
     if (v->inc1 == 0.0f) v->inc1 = i1;   /* a note starting: at its pitch at once */
     if (v->inc2 == 0.0f) v->inc2 = i2;
     /* the harmonics, as traced (tone 10), purer below, brighter above; never above 18 kHz (no aliasing) */
-    h2 = (float)s->h2 * (1.0f / 255.0f) * tone;
-    h3 = (float)s->h3 * (1.0f / 255.0f) * tone;
+    h2 = (float)s->h2 * (1.0f / 255.0f) * tone * v->dull;
+    h3 = (float)s->h3 * (1.0f / 255.0f) * tone * v->dull;
     if (v->rel)
-        v->fade -= (float)n / (0.08f * SR);
+        v->fade -= (float)n / (v->rel_s * SR);
     if (v->fade <= 0.0f) { v->on = 0; return; }
     t1 *= v->gain * v->fade; t2 *= v->gain * v->fade;
     d1 = (t1 - v->am1) / (float)n; d2 = (t2 - v->am2) / (float)n;
@@ -273,9 +303,11 @@ static PLAT_RAM_CODE void voice_run(voice_t *v, float *bl, float *br, uint32_t n
         }
         bl[k] += x * v->gl;
         br[k] += x * v->gr;
+        if (bw)
+            bw[k] += x * v->wet;
     }
     v->am1 = t1; v->am2 = t2;
-    v->pos += step;
+    v->pos += step * v->rate;
 }
 
 PLAT_RAM_CODE void bird_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -284,6 +316,7 @@ PLAT_RAM_CODE void bird_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     float gain = (float)master_q12 / 4096.0f * 8300000.0f * 0.9f;
     const place_t *pl;
     float step, down, tone, send;
+    uint32_t wet = 0;
     if (conf_seq != conf_seen) {
         uint8_t old = conf.place;
         conf_seen = conf_seq;
@@ -308,14 +341,16 @@ PLAT_RAM_CODE void bird_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     tone = (float)conf.tone * 0.1f;
     send = pl->verb * (float)conf.verb * 0.1f;
     for (i = 0; i < n; i++)
-        bus_l[i] = bus_r[i] = 0.0f;
+        bus_l[i] = bus_r[i] = bus_w[i] = 0.0f;
     for (k = 0; k < B_NV; k++) {
         voice_t *v = &vo[k];
         if (!v->on)
             continue;
         nv++;
+        if (v->wet > 0.0f)               /* a far bird (the sanctuary's): its own send to the place, on bus_w */
+            wet = 1;
         for (c0 = 0; c0 < n && v->on; c0 += CR)
-            voice_run(v, bus_l + c0, bus_r + c0, n - c0 < CR ? n - c0 : CR, step, down, tone);
+            voice_run(v, bus_l + c0, bus_r + c0, v->wet > 0.0f ? bus_w + c0 : 0, n - c0 < CR ? n - c0 : CR, step, down, tone);
     }
     nvoices = nv;
     for (k = 0; k < 256u; k++)           /* where each key's song is, for the screen */
@@ -336,9 +371,9 @@ PLAT_RAM_CODE void bird_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             echo_buf[echo_w] = 0;
         if (++echo_w >= ECHO_N)
             echo_w = 0;
-        if (send > 0.0f) {               /* the place: pre-delay, then 8 lines through a Hadamard matrix */
+        if (send > 0.0f || wet) {        /* the place: pre-delay, then 8 lines through a Hadamard matrix */
             float in, y[FDN_N], a0, a1, a2, a3, b0, b1, b2, b3;
-            pre_buf[pre_w] = s16((l + r) * 0.5f * send);
+            pre_buf[pre_w] = s16((l + r) * 0.5f * send + bus_w[i] * 0.6f * 0.5f);
             in = (float)pre_buf[pre_w >= pre_d ? pre_w - pre_d : pre_w + PRE_N - pre_d] * (1.0f / 8192.0f);
             for (k = 0; k < FDN_N; k++) {
                 uint32_t rd = fdn_w[k] >= fdn_len[k] ? fdn_w[k] - fdn_len[k] : fdn_w[k] + fdn_cap[k] - fdn_len[k];

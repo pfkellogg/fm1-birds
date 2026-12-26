@@ -10,7 +10,9 @@
  *   ALGORITHM the place: close up, forest, rainforest, valley, lake at night
  *   KNOB 1    speed: x1, x1/2, x1/4 (the pitch stays: hear every note)    KNOB 2  octaves down (the high ones)
  *   KNOB 3    how much of the place                                       KNOB 4  tone: pure .. as traced .. bright
- *   FX        LOOP: sing again and again      REC  the song again        PLAY  DAWN CHORUS: birds sing around you
+ *   FX        LOOP: sing again and again      REC  the song again
+ *   PLAY      SANCTUARY: endless, soothing birdsong, as if you worked in a bird sanctuary (PLAY again: it fades away)
+ *   SEQ       DAWN CHORUS: birds sing around you, one after another
  *   GLO       WHO IS SINGING? a bird sings, its picture hidden: press its key
  *   SEL       SOUND: SYNTH (the FM-1 sings the traced song) or REAL (FM-1 Big Screen plays the recording it was
  *             traced from, on the computer, tablet or TV: hear the difference)
@@ -51,10 +53,13 @@ static void settings_load(void)
 }
 
 /* ------------------------------------------------------------------- state --- */
-static uint8_t chorus, quiz, quiz_bird, quiz_tries, list_page, hidden;
+static uint8_t chorus, sanct, quiz, quiz_bird, quiz_tries, list_page, hidden;
 static uint32_t chorus_next, info_t, quiz_t;
 static uint32_t real_t0, real_len;       /* REAL: when the app's recording started, and how long it is (ms) */
 static uint8_t real_bird;
+static void sanct_start(uint32_t now);
+static void sanct_stop(void);
+static uint8_t sanct_place_set;          /* the sanctuary put the engine in a soft forest (set.c is not changed) */
 
 /* REAL: ask FM-1 Big Screen for the recording (bird 1..27), or for quiet (0): F0 7D 'F' 'S' 08 n F7 */
 static void real_send(uint32_t n)
@@ -126,10 +131,20 @@ void app_say(const char *a, const char *b)
 }
 void app_redraw(void) { ui.redraw = R_ALL; }
 
+static void conf_apply(void)             /* set.c to the engine, in the sanctuary's soft forest if it chose one */
+{
+    bird_conf_t c = set.c;
+    if (sanct_place_set) {
+        c.place = PL_FOREST;
+        if (!c.verb)
+            c.verb = 10;
+    }
+    bird_set(&c);
+}
 static void changed(uint8_t bands)
 {
     set_dirty = 1;
-    bird_set(&set.c);
+    conf_apply();
     ui.redraw |= bands;
 }
 /* ------------------------------------------------------------- YOUR BIRD --- */
@@ -363,6 +378,8 @@ static void input(void)
             break;
         case B_REC: show(set.bird, 1, 100u); break;
         case B_SEL:
+            if (sanct) sanct_stop();
+            chorus = 0;
             set.real = (uint8_t)!set.real;
             bird_all_off();
             if (!set.real) real_send(0);
@@ -371,16 +388,26 @@ static void input(void)
             app_say("SOUND", set.real ? "REAL: ON FM-1 BIG SCREEN" : "SYNTH: THE FM-1");
             break;
         case B_PLAY:
+            if (set.real) { app_say("SANCTUARY", "SYNTH ONLY: PRESS SEL"); break; }
+            if (!sanct) {
+                if (chorus) bird_all_off();
+                sanct_start(plat_ms());
+            } else
+                sanct_stop();
+            ui.redraw = R_ALL;
+            app_say("SANCTUARY", sanct ? "BIRDSONG TO WORK BY" : "FADING AWAY");
+            break;
+        case B_SEQ:
             if (set.real) { app_say("DAWN CHORUS", "SYNTH ONLY: PRESS SEL"); break; }
             chorus = (uint8_t)!chorus;
-            if (chorus) { quiz = 0; chorus_next = plat_ms(); }
+            if (chorus) { if (sanct) sanct_stop(); quiz = 0; chorus_next = plat_ms(); }
             else bird_all_off();
             ui.redraw |= R_FOOT;
             app_say("DAWN CHORUS", chorus ? "ON" : "OFF");
             break;
         case B_GLO:
             quiz = (uint8_t)!quiz;
-            if (quiz) { chorus = 0; quiz_new(); }
+            if (quiz) { chorus = 0; if (sanct) sanct_stop(); quiz_new(); }
             else { hidden = 0; bird_all_off(); ui.redraw = R_ALL; app_say("QUIZ", "OFF"); }
             break;
         case B_HOME:
@@ -415,6 +442,7 @@ static void input(void)
             break;
         case EN_ALGO:
             set.c.place = (uint8_t)((set.c.place + NPLACE + (e > 0 ? 1u : NPLACE - 1u)) % NPLACE);
+            sanct_place_set = 0;         /* a place chosen: the sanctuary sings there */
             changed(R_FOOT);
             app_say("PLACE", PLACE_NAME[set.c.place]);
             break;
@@ -458,13 +486,154 @@ static void input(void)
     ui.keys = keys;
     ui.btn = btn;
     {
-        uint32_t lit = (set_dirty ? 1u << B_SAVE : 0u) | (set.c.loop ? 1u << B_FX : 0u) | (chorus ? 1u << B_PLAY : 0u)
+        uint32_t lit = (set_dirty ? 1u << B_SAVE : 0u) | (set.c.loop ? 1u << B_FX : 0u) | (sanct ? 1u << B_PLAY : 0u) | (chorus ? 1u << B_SEQ : 0u)
             | (quiz ? 1u << B_GLO : 0u) | (list_page ? 1u << B_HOME : 0u) | (set.real ? 1u << B_SEL : 0u) | btn;
         plat_glow(1);
         plat_leds(lit, keys | (hidden || set.bird >= NBIRD ? 0u : 1u << set.bird));
     }
 }
 void app_input_only(void) { input(); }
+
+/* ---------------------------------------------------------------- SANCTUARY --- */
+/* PLAY: endless birdsong to work by, as if the house stood in a bird sanctuary. Not a sequence: a bird sings, somewhere
+ * near or far; sometimes another answers it, now and then a third joins far off; then quiet, a short while or a long one.
+ * The gentle singers (the thrushes, the robin, the blackbird) come most often, the loud and harsh ones seldom and always
+ * far away. Never the same bird twice running; at most three at once (CPU: half the dawn chorus's six). A seeded PRNG
+ * (the moment PLAY was pressed, to the microsecond) makes every session different. */
+static const uint8_t SANCT_W[NBIRD] = {    /* how often each sings, 0..10, by rank */
+    8,  4,  6, 10,  6,  7,  1,  3,  5,  9,    /*  1 musician wren .. 10 andean solitaire */
+   10,  5,  1,  2,  2,  9,  4,  9,  4,  8,    /* 11 hermit thrush .. 20 song thrush */
+   10,  6,  3,  7, 10,  3,  8                 /* 21 blackbird .. 27 white-throated sparrow */
+};
+#define SANCT_N 3u                       /* at most three birds at once */
+typedef struct { uint32_t t; uint8_t on, bird, slot; float gain, pan, dist; } sanct_ev_t;
+static sanct_ev_t sev[SANCT_N];          /* the reply and the far-off third, waiting their turn */
+static uint32_t sanct_next, sanct_quiet_until, sanct_t0;
+static uint8_t sanct_last = 0xFF, sanct_now = 0xFF, sanct_slot;
+
+static uint32_t sanct_pick(uint32_t not1, uint32_t not2)   /* a bird, by weight, neither of these */
+{
+    uint32_t b, tot = 0, r;
+    for (b = 0; b < NBIRD; b++)
+        if (b != not1 && b != not2)
+            tot += SANCT_W[b];
+    r = rnd(tot);
+    for (b = 0; b < NBIRD; b++) {
+        if (b == not1 || b == not2)
+            continue;
+        if (r < SANCT_W[b])
+            return b;
+        r -= SANCT_W[b];
+    }
+    return (not1 + 1u) % NBIRD;
+}
+static float frnd(void) { return (float)rnd(10000u) * 0.0001f; }   /* 0 .. 1 */
+static float sanct_dist(uint32_t b)       /* near, middling or far; the loud and harsh ones never near */
+{
+    uint32_t r = rnd(100u);
+    float d = r < 30u ? 0.05f + 0.25f * frnd() : r < 75u ? 0.3f + 0.35f * frnd() : 0.65f + 0.35f * frnd();
+    if (SANCT_W[b] <= 3u && d < 0.6f)
+        d = 0.6f + 0.4f * frnd();
+    return d;
+}
+static uint32_t sanct_ms(uint32_t b)      /* how long its song lasts, at this speed */
+{
+    return (uint32_t)SONGS[b].n * 5u << (set.c.speed > 2u ? 2u : set.c.speed);
+}
+static void sanct_sing(uint32_t slot, uint32_t b, float gain, float pan, float dist)
+{
+    float rate = 0.94f + 0.12f * frnd();                       /* no bird sings it the same way twice */
+    float tune = 1.0f + (frnd() - 0.5f) * 0.024f;              /* +-20 cents: another bird of the kind */
+    bird_play_far(210u + slot, b, gain, pan, dist, rate, tune);
+    sanct_last = (uint8_t)b;
+    sanct_now = (uint8_t)b;
+    sanct_slot = (uint8_t)slot;
+    if (!list_page && !quiz)
+        show(b, 0, 0);
+    ui.redraw |= R_FOOT;
+}
+static void sanct_start(uint32_t now)
+{
+    uint32_t i;
+    rs ^= plat_ticks24() * 2654435761u ^ now * 40503u;          /* this session's own birds */
+    if (!rs)
+        rs = 0x9E3779B9u;
+    for (i = 0; i < 8u; i++)
+        (void)rnd(2u);
+    for (i = 0; i < SANCT_N; i++)
+        sev[i].on = 0;
+    sanct = 1;
+    chorus = 0;
+    quiz = 0;
+    hidden = 0;
+    sanct_last = sanct_now = 0xFF;
+    sanct_t0 = now;
+    sanct_next = now + 700u;             /* the first bird, in a moment */
+    sanct_quiet_until = 0;
+    sanct_place_set = 0;
+    if (set.c.place == PL_CLOSE || set.c.verb == 0u) {   /* no place chosen: a soft forest (not saved) */
+        sanct_place_set = 1;
+        conf_apply();
+    }
+}
+static void sanct_stop(void)
+{
+    sanct = 0;
+    sanct_now = 0xFF;
+    bird_fade_all(3.0f);                 /* they fade away, gently */
+    if (sanct_place_set) {
+        sanct_place_set = 0;
+        conf_apply();
+    }
+}
+static void sanct_tick(uint32_t now)
+{
+    uint32_t i, a, end;
+    for (i = 0; i < SANCT_N; i++)        /* a reply, or a far-off third, whose time has come */
+        if (sev[i].on && (int32_t)(now - sev[i].t) >= 0) {
+            sev[i].on = 0;
+            sanct_sing(sev[i].slot, sev[i].bird, sev[i].gain, sev[i].pan, sev[i].dist);
+        }
+    if (sanct_now != 0xFF && bird_voices() == 0u && (int32_t)(now - sanct_quiet_until) >= 0) {
+        sanct_now = 0xFF;                /* quiet: the screen says so */
+        ui.redraw |= R_FOOT;
+    }
+    if ((int32_t)(now - sanct_next) < 0)
+        return;
+    {                                    /* the next bird */
+        float d = sanct_dist(a = sanct_pick(sanct_last, 0xFFu));
+        float pan = (frnd() * 2.0f - 1.0f) * (0.85f - 0.35f * d);  /* the far ones nearer the middle */
+        uint32_t len = sanct_ms(a), at;
+        sanct_sing(0, a, 0.62f * (1.0f - 0.55f * d), pan, d);
+        end = now + len;
+        if (rnd(100u) < 24u) {           /* another answers it, from elsewhere */
+            uint32_t b = sanct_pick(a, 0xFFu);
+            float db = sanct_dist(b);
+            at = now + len * (55u + rnd(45u)) / 100u + 300u + rnd(1400u);
+            sev[0].on = 1; sev[0].t = at; sev[0].bird = (uint8_t)b; sev[0].slot = 1;
+            sev[0].dist = db;
+            sev[0].gain = 0.62f * (1.0f - 0.55f * db);
+            sev[0].pan = (pan > 0.0f ? -1.0f : 1.0f) * (0.25f + 0.55f * frnd());
+            if (at + sanct_ms(b) > end)
+                end = at + sanct_ms(b);
+            if (rnd(100u) < 18u) {       /* and, now and then, a third, far off */
+                uint32_t c = sanct_pick(a, b);
+                at = now + 600u + rnd(len + 1500u);
+                sev[1].on = 1; sev[1].t = at; sev[1].bird = (uint8_t)c; sev[1].slot = 2;
+                sev[1].dist = 0.75f + 0.25f * frnd();
+                sev[1].gain = 0.62f * (1.0f - 0.55f * sev[1].dist);
+                sev[1].pan = (frnd() * 2.0f - 1.0f) * 0.5f;
+                if (at + sanct_ms(c) > end)
+                    end = at + sanct_ms(c);
+            }
+        }
+        sanct_quiet_until = end;
+        if (now - sanct_t0 > 60000u && rnd(100u) < 9u)   /* a long quiet spell (not in the first minute): the forest breathing */
+            sanct_next = end + 15000u + rnd(10000u);
+        else                             /* 1.5 .. 9 s, most often in between */
+            sanct_next = end + 1500u + (rnd(3751u) + rnd(3751u));
+    }
+}
 
 /* the dawn chorus: now and then another bird, somewhere around you; the screen follows the singer */
 static void chorus_tick(uint32_t now)
@@ -490,6 +659,8 @@ static int32_t real_where(void)
             return -1;
         return (int32_t)(t >= real_len ? 1000u : t * 1000u / real_len);
     }
+    if (sanct && sanct_now == set.bird)  /* the sanctuary's singer: its own voice */
+        return bird_where(210u + sanct_slot);
     return bird_where(hidden ? 100u : set.bird);
 }
 
@@ -661,8 +832,17 @@ static void draw_foot(void)
     if (set.c.loop) text_cat(t, "  LOOP");
     if (set.real) { t[0] = 0; text_cat(t, "SOUND: REAL, ON FM-1 BIG SCREEN"); }
     x = cv_text(6, 12, &FONT_XS, t, C_CREAM);
-    (void)x;
-    cv_text(6, 25, &FONT_XS, chorus ? "DAWN CHORUS ON (PLAY)" : quiz ? "QUIZ ON (GLO)" : set.real ? "SEL: BACK TO SYNTH" : "PLAY: CHORUS  GLO: QUIZ  SEL: REAL", chorus || quiz || set.real ? C_GOLD : C_SOFT);
+    if (sanct) {                         /* SANCTUARY, and who is singing now */
+        x = cv_text(6, 25, &FONT_XS, "SANCTUARY", C_LEAF);
+        t[0] = 0;
+        if (sanct_now < NBIRD) {
+            text_cat(t, "NOW: ");
+            text_cat(t, INFO[sanct_now].en);
+        } else
+            text_cat(t, "...LISTEN");
+        cv_text(x + 8, 25, text_w(&FONT_XS, t) <= 226 - x ? &FONT_XS : &FONT_T, t, C_CREAM);
+    } else
+        cv_text(6, 25, &FONT_XS, chorus ? "DAWN CHORUS ON (SEQ)" : quiz ? "QUIZ ON (GLO)" : set.real ? "SEL: BACK TO SYNTH" : "PLAY: SANCTUARY  SEQ: CHORUS  GLO: QUIZ", chorus || quiz || set.real ? C_GOLD : C_SOFT);
     cv_blit(0, 202);
 }
 
@@ -702,6 +882,8 @@ void app_frame(void)
     int32_t w;
     input();
     chorus_tick(now);
+    if (sanct)
+        sanct_tick(now);
     if (quiz && !hidden && quiz_t && (int32_t)(now - quiz_t) >= 0)
         quiz_new();
     if (ann_on() && ann_where()) {
@@ -750,7 +932,7 @@ void app_frame(void)
     ui.redraw = 0;
 }
 
-int app_file_busy(void) { return chorus; }
+int app_file_busy(void) { return chorus || sanct; }
 void app_file_changed(uint32_t obj)
 {
     if (obj == OBJ_SETTINGS) {
@@ -762,12 +944,12 @@ void app_file_changed(uint32_t obj)
 
 int app_expect(const char *what, int *got)
 {
-    static const char *const N[] = {"bird", "page", "place", "voices", "chorus", "quiz", "speed"};
-    int v[7];
+    static const char *const N[] = {"bird", "page", "place", "voices", "chorus", "quiz", "speed", "sanctuary", "singing"};
+    int v[9];
     uint32_t i;
     v[0] = set.bird; v[1] = set.page; v[2] = set.c.place; v[3] = (int)bird_voices();
-    v[4] = chorus; v[5] = quiz; v[6] = set.c.speed;
-    for (i = 0; i < 7u; i++) {
+    v[4] = chorus; v[5] = quiz; v[6] = set.c.speed; v[7] = sanct; v[8] = sanct_now == 0xFF ? -1 : sanct_now;
+    for (i = 0; i < 9u; i++) {
         const char *a = N[i], *b = what;
         while (*a && *a == *b)
             a++, b++;

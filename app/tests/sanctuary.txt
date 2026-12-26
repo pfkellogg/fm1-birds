@@ -1,0 +1,28 @@
+wait 900
+expect sanctuary 0
+tap PLAY
+wait 200
+expect sanctuary 1
+expect place 1
+wait 1500
+expect voices 1
+shot s_singing.png
+wait 60000
+expect sanctuary 1
+tap PLAY
+wait 100
+expect sanctuary 0
+wait 4000
+expect voices 0
+tap SEQ
+wait 300
+expect chorus 1
+tap SEQ
+tap PLAY
+wait 300
+expect chorus 0
+expect sanctuary 1
+tap GLO
+wait 300
+expect sanctuary 0
+expect quiz 1
